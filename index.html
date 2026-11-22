@@ -94,10 +94,24 @@
       }
     }
 
+    /* 黄字统计 + 清点按钮并排同一行 */
+    .statwrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 660px;
+      min-height: 26px;
+      padding: 0 44px;
+      box-sizing: border-box;
+    }
+
     .stats {
       color: #e2c07a;
       font-size: 15px;
-      margin-bottom: 13px;
+      margin: 0;
+      line-height: 20px;
       font-weight: bold;
     }
 
@@ -341,9 +355,12 @@
       border-color: #fff;
     }
 
-    .roles button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    /* 只在有鼠标的设备上浮起；触屏不会「卡住」 */
+    @media (hover: hover) and (pointer: fine) {
+      .roles button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
     }
 
     .roles button .cnt {
@@ -425,10 +442,12 @@
       border-color: #38bdf8;
     }
 
-    .viewswitch button:hover {
-      transform: translateY(-2px);
-      border-color: #38bdf8;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    @media (hover: hover) and (pointer: fine) {
+      .viewswitch button:hover {
+        transform: translateY(-2px);
+        border-color: #38bdf8;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
     }
 
     /* 图片墙：只显示照片，无文字 */
@@ -582,10 +601,28 @@
       border-color: #38bdf8;
     }
 
-    .sort button:hover {
-      transform: translateY(-2px);
-      border-color: #38bdf8;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    @media (hover: hover) and (pointer: fine) {
+      .sort button:hover {
+        transform: translateY(-2px);
+        border-color: #38bdf8;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    /* 触屏兜底：即使误报 hover 也不位移；按下用变亮代替上浮 */
+    @media (hover: none) {
+      .roles button:hover,
+      .viewswitch button:hover,
+      .sort button:hover {
+        transform: none;
+        box-shadow: none;
+      }
+    }
+
+    .roles button:active,
+    .viewswitch button:active,
+    .sort button:active {
+      filter: brightness(1.25);
     }
 
     .search {
@@ -1572,14 +1609,80 @@
       .list.countmode .card.count-tile .photo { height: 96px; }
     }
 
+    /* ===== 系列分类：左右两个大按钮（不常亮，点一下闪一下） ===== */
+    .catwrap {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      margin: 8px 0 0;
+      padding-top: 0;
+      box-sizing: border-box;
+    }
+
+    .catbar {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin: 0 0 4px;
+      box-sizing: border-box;
+    }
+
+    .catbar button {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 44px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #131920;
+      border: 1px solid #25303d;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .22s ease, border-color .22s ease, color .22s ease;
+    }
+
+    /* 轻跳：点击时文字/按钮上浮 2px 再落回，动画结束不留位移 */
+    @keyframes catJump {
+      0%   { transform: translateY(0)     scale(1);     }
+      30%  { transform: translateY(-2px)  scale(1.03);  }
+      65%  { transform: translateY(1px)   scale(0.995); }
+      100% { transform: translateY(0)     scale(1);     }
+    }
+
+    .catbar button.flash {
+      background: #16202b;
+      border-color: #33607d;
+      color: #c8dced;
+      animation: catJump .22s ease-out;
+    }
+
+    .catbar button:active { transform: scale(.98); }
+
+    /* 其他系列：不写编号，把编号输入框藏掉，名字占满一行 */
+    body.cat-ot .form input.no { display: none; }
+    body.cat-ot .form input.name { flex: 0 0 100%; width: 100%; }
+    body.cat-ot .roles { display: none; }
+
+    @media (max-width: 480px) {
+      .catbar button { font-size: 13px; height: 42px; }
+    }
+
     /* ===== 清点入口：填写框右上角 ===== */
-    .form { position: relative; margin-top: 18px; }
+    .form { margin-top: 0; }
 
     #btnCount {
       position: absolute;
-      top: -25px;
-      right: -1px;
+      top: calc(50% - 11px);
+      right: 0;
       z-index: 2;
+      box-sizing: border-box;
       height: 22px;
       min-width: 0;
       padding: 0 9px;
@@ -1640,8 +1743,9 @@
 
     /* 清点页：只留搜索 + 计数 + 方格 */
     body.counting > h1,
-    body.counting > .stats,
+    body.counting > .statwrap,
     body.counting > .storage-bar,
+    body.counting > .catwrap,
     body.counting > .form,
     body.counting > .roles,
     body.counting > .bar,
@@ -1677,12 +1781,21 @@
     </div>
     <span class="title-text">阿琦的乐高忍者收藏册</span>
   </h1>
-  <div class="stats" id="stats">载入中…</div>
+  <div class="statwrap">
+    <div class="stats" id="stats">载入中…</div>
+    <button id="btnCount" type="button">清点</button>
+  </div>
   <!-- 保存状态：成功一闪而过，失败会一直挂着 -->
   <div class="storage-bar" id="storageBar"></div>
 
+  <div class="catwrap">
+    <div class="catbar" id="catBar">
+      <button type="button" data-cat="nj">乐高幻影忍者系列</button>
+      <button type="button" data-cat="ot">其他系列</button>
+    </div>
+  </div>
+
   <div class="form">
-    <button id="btnCount" type="button">清点</button>
     <input class="name" id="inName" placeholder="人仔名字（如：初代赞）">
     <input class="no" id="inNo" placeholder="编号（如 njo001）">
     <input class="price" id="inPrice" type="number" step="0.01" min="0" placeholder="购入价（元）">
@@ -1789,7 +1902,7 @@
   <div class="backup">
     <button id="btnExport">导出备份</button>
     <button id="btnImport">导入备份</button>
-    <span class="build-tag">build 2026-11-22l</span>
+    <span class="build-tag">build 2026-11-22u</span>
 
     <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
@@ -1969,7 +2082,7 @@
     // 一条 fig 拆成「文字」和「照片」两半
     function splitFig(fig) {
       return {
-        text: { id: fig.id, name: fig.name, no: fig.no, price: fig.price, note: fig.note },
+        text: { id: fig.id, name: fig.name, no: fig.no, price: fig.price, note: fig.note, cat: fig.cat === 'ot' ? 'ot' : 'nj' },
         photo: { id: fig.id, photo: fig.photo || '', photoOriginal: fig.photoOriginal || '' }
       };
     }
@@ -1978,7 +2091,7 @@
       const p = photoRec || {};
       return {
         id: text.id, name: text.name || '', no: text.no || '',
-        price: text.price || 0, note: text.note || '',
+        price: text.price || 0, note: text.note || '', cat: text.cat === 'ot' ? 'ot' : 'nj',
         photo: p.photo || '', photoOriginal: p.photoOriginal || ''
       };
     }
@@ -2117,7 +2230,7 @@
     // 纯文字镜像：照片太大塞不进 localStorage，但至少名字/编号/备注不会凭空消失
     function writeTextMirror() {
       try {
-        const slim = figs.map(f => ({ id: f.id, name: f.name, no: f.no, price: f.price, note: f.note, hasPhoto: !!f.photo }));
+        const slim = figs.map(f => ({ id: f.id, name: f.name, no: f.no, price: f.price, note: f.note, cat: f.cat === 'ot' ? 'ot' : 'nj', hasPhoto: !!f.photo }));
         localStorage.setItem(LS_MIRROR, JSON.stringify({ at: Date.now(), figs: slim }));
       } catch (err) { /* 配额不足就算了，不影响主流程 */ }
     }
@@ -2166,6 +2279,13 @@
       });
     }
     let sortMode = 'default';// 排序方式：default / asc / desc
+    // 系列分类：nj = 乐高幻影忍者，ot = 其他系列
+    let activeCat = (function () { try { return localStorage.getItem('nnj_cat') === 'ot' ? 'ot' : 'nj'; } catch (e) { return 'nj'; } })();
+    function saveCat() { try { localStorage.setItem('nnj_cat', activeCat); } catch (e) {} }
+    function syncCatButtons() {
+      // 分类按钮不再常亮：切换后把可能残留的高亮类清掉
+      document.querySelectorAll('#catBar button').forEach(b => b.classList.remove('on'));
+    }
     let viewMode = 'list';   // 视图方式：list 列表 / grid 图片墙 / count 清点（由右上角按钮进入）
     let prevView = 'list';   // 进入清点前是列表还是图片，退出时回到它
 
@@ -2377,6 +2497,8 @@ function compressOriginal(img, callback) {
     const countTotal = document.getElementById('countTotal');
     const countReset = document.getElementById('countReset');
     const btnCount = document.getElementById('btnCount');
+    // 记住清点按钮的原始位置：普通页它在分类按钮容器 .catwrap 里，清点页会被搬到 body
+    const btnCountHome = btnCount ? { parent: btnCount.parentNode, next: btnCount.nextSibling } : null;
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
@@ -2409,6 +2531,7 @@ function compressOriginal(img, callback) {
           no: String(f.no == null ? '' : f.no),
           price: Number(f.price) || 0,
           note: String(f.note == null ? '' : f.note),
+          cat: f.cat === 'ot' ? 'ot' : 'nj',
           photo: typeof f.photo === 'string' ? f.photo : '',
           photoOriginal: typeof f.photoOriginal === 'string' ? f.photoOriginal : ''
         };
@@ -2488,11 +2611,12 @@ function compressOriginal(img, callback) {
       document.querySelectorAll('.roles button').forEach(btn => {
         const role = btn.dataset.role;
         if (role === '') return;   // "全部"按钮跳过
+        const pool = figs.filter(f => (f.cat === 'ot' ? 'ot' : 'nj') === activeCat);
         let list;
         if (role === '其他') {
-          list = figs.filter(f => !mainRoles.some(r => String(f.name || '').includes(r)));
+          list = pool.filter(f => !mainRoles.some(r => String(f.name || '').includes(r)));
         } else {
-          list = figs.filter(f => String(f.name || '').includes(role));
+          list = pool.filter(f => String(f.name || '').includes(role));
         }
         const cnt = btn.querySelector('.cnt');
         if (cnt) cnt.textContent = list.length + '款';
@@ -2501,15 +2625,23 @@ function compressOriginal(img, callback) {
     function render() {
       listEl.classList.toggle('picmode', viewMode === 'grid');
       listEl.classList.toggle('countmode', viewMode === 'count');
+      document.body.classList.toggle('cat-ot', activeCat === 'ot');
+      syncCatButtons();
       const kw = inSearch.value.trim().toLowerCase();
       let filtered = figs.filter(f =>
         (String(f.name || '') + ' ' + String(f.note || '')).toLowerCase().includes(kw)
       );
-      // 角色筛选：点"其他"= 排除主角团，其余 = 名字包含该角色
-      if (activeRole === '其他') {
-        filtered = filtered.filter(f => !mainRoles.some(r => String(f.name || '').includes(r)));
-      } else if (activeRole) {
-        filtered = filtered.filter(f => String(f.name || '').includes(activeRole));
+      // 分类筛选：清点页要看全部，不受分类按钮影响
+      if (viewMode !== 'count') {
+        filtered = filtered.filter(f => (f.cat === 'ot' ? 'ot' : 'nj') === activeCat);
+      }
+      // 角色筛选：其他系列没有这些角色，跳过
+      if (viewMode !== 'count' && activeCat !== 'ot') {
+        if (activeRole === '其他') {
+          filtered = filtered.filter(f => !mainRoles.some(r => String(f.name || '').includes(r)));
+        } else if (activeRole) {
+          filtered = filtered.filter(f => String(f.name || '').includes(activeRole));
+        }
       }
       // 排序：有编号的按数字排，没编号的排最后
       if (sortMode === 'asc' || sortMode === 'desc') {
@@ -2520,12 +2652,16 @@ function compressOriginal(img, callback) {
         filtered = withNo.concat(withoutNo);
       }
 
-      statsEl.textContent = '共 ' + figs.length + ' 个人仔';
+      const catCount = viewMode === 'count' ? figs.length
+        : figs.filter(f => (f.cat === 'ot' ? 'ot' : 'nj') === activeCat).length;
+      statsEl.textContent = (viewMode === 'count' ? '共 ' : (activeCat === 'ot' ? '其他系列 · 共 ' : '乐高幻影忍者系列 · 共 ')) + catCount + ' 个人仔';
       updateRoleCounts();
       updateCountBar();
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="empty">还没有记录，从上面添加第一个人仔吧！</div>';
+        listEl.innerHTML = '<div class="empty">' + (activeCat === 'ot' && viewMode !== 'count'
+          ? '还没有其他系列的人仔，从上面添加第一个吧！'
+          : '还没有记录，从上面添加第一个人仔吧！') + '</div>';
         return;
       }
 
@@ -2575,11 +2711,10 @@ function compressOriginal(img, callback) {
       }
       document.body.classList.toggle('counting', viewMode === 'count');
       // 按钮跟着模式搬家：清点页在 body 上（固定定位），普通页塞回填写框右上角
-      const formEl = document.querySelector('.form');
       if (viewMode === 'count') {
         if (btnCount && btnCount.parentNode !== document.body) document.body.appendChild(btnCount);
-      } else if (formEl && btnCount && btnCount.parentNode !== formEl) {
-        formEl.insertBefore(btnCount, formEl.firstChild);
+      } else if (btnCount && btnCountHome && btnCount.parentNode !== btnCountHome.parent) {
+        btnCountHome.parent.insertBefore(btnCount, btnCountHome.next);
       }
       if (btnCount) btnCount.textContent = viewMode === 'count' ? '退出' : '清点';
       syncViewButtons();
@@ -2613,7 +2748,8 @@ function compressOriginal(img, callback) {
       const fig = {
         id: Date.now(),
         name: name,
-        no: inNo.value.trim(),
+        no: activeCat === 'ot' ? '' : inNo.value.trim(),
+        cat: activeCat,
         price: parseFloat(inPrice.value) || 0,
         note: inNote.value.trim(),
         photo: photo || '',
@@ -2899,6 +3035,24 @@ function compressOriginal(img, callback) {
         render();
       });
     });
+    // 系列分类：左右两个大按钮，点了切换收藏夹
+    document.querySelectorAll('#catBar button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat === 'ot' ? 'ot' : 'nj';
+        saveCat();
+        if (activeCat === 'ot') {
+          activeRole = '';
+          document.querySelectorAll('.roles button').forEach(b => b.classList.toggle('on', b.dataset.role === ''));
+        }
+        // 闪一下（180ms）然后渐隐，不保留选中高亮
+        btn.classList.add('flash');
+        clearTimeout(btn._flashTimer);
+        btn._flashTimer = setTimeout(() => btn.classList.remove('flash'), 220);
+        syncCatButtons();
+        render();
+      });
+    });
+
     // 排序按钮：点击后切换排序方式，并高亮当前按钮
     document.querySelectorAll('.sort button').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2959,7 +3113,7 @@ function compressOriginal(img, callback) {
         if (mirror && mirror.length) {
           figs = mirror.map(m => ({
             id: m.id, name: m.name || '', no: m.no || '', price: m.price || 0,
-            note: m.note || '', photo: '', photoOriginal: ''
+            note: m.note || '', cat: m.cat === 'ot' ? 'ot' : 'nj', photo: '', photoOriginal: ''
           }));
           loadSource = 'localstorage';
         }
