@@ -6,7 +6,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Aq1忍者手册">
-  <meta name="theme-color" content="#151726">
+  <meta name="theme-color" content="#0b1020">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -14,19 +14,18 @@
   <style>
   html, body { touch-action: pan-y; }
     html {
-      background: #0b0f14;
+      background: #080b14;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      /* 顶部极淡的冷光，避免整页死黑 */
-      background:
-        radial-gradient(ellipse 120% 70% at 50% 0%, #121b28 0%, #0b0f14 58%)
-        #0b0f14;
+      /* 底色交给 .bg-aurora 的氛围层，这里只留保底深色 */
+      background: #080b14;
 
-      font-family: "Microsoft YaHei", sans-serif;
-      color: #e8eef5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI",
+                   "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #eef3fa;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1771,9 +1770,461 @@
       body.counting .search { top: calc(env(safe-area-inset-top, 0px) + 56px); }
     }
 
+    /* ============================================================
+       玻璃皮肤 · 纯外观层（2026-12-01）
+       只改视觉：背景、玻璃面板、圆角、阴影、高光、字体层级。
+       不改布局尺寸、事件、数据与交互逻辑；整块删除即回到旧皮肤。
+       ============================================================ */
+
+    /* 氛围层：固定渐变 + 三枚低饱和光斑（纯渐变，无 filter，不随滚动重绘） */
+    .bg-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(44% 36% at 14% 6%, rgba(96, 165, 250, .46) 0%, rgba(96, 165, 250, 0) 66%),
+        radial-gradient(48% 40% at 86% 2%, rgba(167, 139, 250, .40) 0%, rgba(167, 139, 250, 0) 68%),
+        radial-gradient(64% 48% at 50% 104%, rgba(56, 189, 248, .30) 0%, rgba(56, 189, 248, 0) 72%),
+        linear-gradient(168deg, #121c33 0%, #0c1322 46%, #080b14 100%);
+    }
+
+    /* 底色透明，让氛围层透出来（覆盖旧的窄屏底色规则） */
+    body {
+      background: transparent;
+    }
+
+    /* 极轻噪点：内联 SVG，零请求、零依赖 */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .035;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 140px 140px;
+    }
+
+    /* —— 真玻璃容器（数量有限，模糊成本可控） —— */
+    .form,
+    .search,
+    .count-bar,
+    #btnCount,
+    .sheet-card,
+    .edit-card,
+    .save-toast {
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      backdrop-filter: blur(24px) saturate(1.6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 14px 34px rgba(0, 0, 0, .34);
+    }
+
+    h1 .logo {
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .45));
+    }
+
+    .stats {
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .5);
+    }
+
+    /* —— 表单 —— */
+    .form {
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      animation: glassRise .32s ease-out both;
+    }
+
+    .form input {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .12);
+      border-radius: 12px;
+      color: #f2f7fc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+
+    .form input::placeholder {
+      color: rgba(255, 255, 255, .40);
+    }
+
+    .form input:focus {
+      border-color: rgba(125, 211, 252, .8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 3px rgba(56, 189, 248, .16);
+    }
+
+    .form button {
+      background: linear-gradient(180deg, rgba(125, 211, 252, .26), rgba(56, 189, 248, .16));
+      border-color: rgba(125, 211, 252, .38);
+      border-radius: 12px;
+      color: #eaf6ff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
+    }
+
+    .form .photo-pick {
+      background: rgba(255, 255, 255, .05);
+      border-color: rgba(255, 255, 255, .16);
+      border-radius: 14px;
+    }
+
+    .form .photo-pick.has-file {
+      border-color: rgba(125, 211, 252, .55);
+      background: rgba(125, 211, 252, .1);
+    }
+
+    .form .photo-prev {
+      border-radius: 12px;
+    }
+
+    .form .pick-hint {
+      color: rgba(255, 255, 255, .45);
+    }
+
+    /* —— 列表卡片：半透明玻璃，刻意不开实时模糊（背后是平滑渐变，收益≈0，成本高） —— */
+    .card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .035) 100%);
+      border-color: rgba(255, 255, 255, .13);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 24px rgba(0, 0, 0, .28);
+    }
+
+    .card .photo,
+    .list.picmode .card .photo {
+      border-radius: 14px;
+      border-color: rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .list.picmode .card {
+      border-radius: 20px;
+    }
+
+    .card.skel-card {
+      background: rgba(255, 255, 255, .05);
+      border-color: rgba(255, 255, 255, .1);
+    }
+
+    .skel-photo,
+    .skel-line {
+      background: linear-gradient(90deg, rgba(255, 255, 255, .06) 25%, rgba(255, 255, 255, .13) 37%, rgba(255, 255, 255, .06) 63%);
+      background-size: 400% 100%;
+    }
+
+    .card .edit {
+      background: rgba(125, 211, 252, .08);
+      border-color: rgba(125, 211, 252, .45);
+      color: #a9dcff;
+      border-radius: 999px;
+    }
+
+    .card .del {
+      background: rgba(255, 123, 138, .07);
+      border-color: rgba(255, 123, 138, .4);
+      color: #ffb3bd;
+      border-radius: 999px;
+    }
+
+    .card .del.arm {
+      background: rgba(179, 32, 47, .8);
+      border-color: rgba(255, 77, 94, .9);
+      color: #fff;
+    }
+
+    /* —— 分类与角色：玻璃胶囊 —— */
+    .catbar button {
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .15);
+      border-radius: 14px;
+      color: rgba(255, 255, 255, .78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      backdrop-filter: blur(18px) saturate(1.5);
+    }
+
+    .catbar button.flash {
+      background: rgba(125, 211, 252, .16);
+      border-color: rgba(125, 211, 252, .55);
+      color: #e2f1ff;
+    }
+
+    .roles button {
+      border-color: rgba(255, 255, 255, .16);
+      border-radius: 12px;
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+    }
+
+    .roles button[data-role="杰"] { background: rgba(58, 123, 200, .44); }
+    .roles button[data-role="凯"] { background: rgba(192, 69, 69, .44); }
+    .roles button[data-role="赞"] { background: rgba(201, 201, 201, .38); color: #fff; }
+    .roles button[data-role="寇"] { background: rgba(92, 92, 108, .52); }
+    .roles button[data-role="劳埃德"] { background: rgba(42, 157, 114, .44); }
+    .roles button[data-role="妮娅"] { background: rgba(63, 157, 181, .44); }
+    .roles button[data-role="吴"] { background: rgba(201, 154, 46, .44); color: #fff; }
+    .roles button[data-role="其他"] { background: rgba(107, 112, 128, .44); }
+    .roles button[data-role=""] { background: rgba(52, 58, 74, .52); color: rgba(255, 255, 255, .86); }
+
+    .roles button .cnt { opacity: .95; }
+
+    .roles button.on {
+      border-color: rgba(255, 255, 255, .85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 1px rgba(255, 255, 255, .18);
+    }
+
+    /* —— 工具栏 —— */
+    .search {
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .14);
+      border-radius: 14px;
+    }
+
+    .search::placeholder {
+      color: rgba(255, 255, 255, .40);
+    }
+
+    .search:focus {
+      border-color: rgba(125, 211, 252, .7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 0 0 3px rgba(56, 189, 248, .14);
+    }
+
+    .sort button,
+    .viewswitch button {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .13);
+      border-radius: 11px;
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .sort button.on,
+    .viewswitch button.on {
+      background: rgba(125, 211, 252, .18);
+      border-color: rgba(125, 211, 252, .5);
+      color: #d6ecff;
+    }
+
+    /* —— 清点模式 —— */
+    .count-bar {
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .14);
+      border-radius: 14px;
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .count-bar .c-num { color: #a5e0ff; }
+    .count-hint { color: rgba(255, 255, 255, .55); }
+
+    .count-bar button {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .16);
+      color: rgba(255, 255, 255, .82);
+      border-radius: 999px;
+    }
+
+    .list.countmode .card.count-tile.checked {
+      border-color: rgba(125, 211, 252, .6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px rgba(125, 211, 252, .3), 0 8px 20px rgba(56, 189, 248, .18);
+    }
+
+    /* —— 弹层 —— */
+    .fig-sheet {
+      background: radial-gradient(circle at 50% 38%, rgba(20, 26, 44, .72), rgba(6, 8, 14, .88));
+      -webkit-backdrop-filter: blur(26px) saturate(1.3);
+      backdrop-filter: blur(26px) saturate(1.3);
+    }
+
+    .sheet-card,
+    .edit-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .05));
+      border-color: rgba(255, 255, 255, .18);
+      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 26px 60px rgba(0, 0, 0, .5);
+    }
+
+    .edit-field input {
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .14);
+      border-radius: 10px;
+      color: #f2f7fc;
+    }
+
+    .edit-field input:focus {
+      border-color: rgba(125, 211, 252, .8);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, .16);
+    }
+
+    .edit-actions button { border-radius: 12px; }
+
+    .edit-save {
+      background: linear-gradient(180deg, rgba(147, 219, 255, .95), rgba(88, 196, 248, .9));
+      color: #08131f;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
+    }
+
+    .edit-cancel {
+      border-color: rgba(255, 255, 255, .18);
+      color: rgba(255, 255, 255, .72);
+    }
+
+    /* —— 状态提示 —— */
+    .storage-bar.saving {
+      background: rgba(56, 189, 248, .14);
+      border-color: rgba(125, 211, 252, .35);
+      color: #bfe6ff;
+    }
+
+    .storage-bar.ok {
+      background: rgba(110, 231, 168, .13);
+      border-color: rgba(110, 231, 168, .32);
+      color: #c8f7dd;
+    }
+
+    .storage-bar.fail {
+      background: rgba(252, 165, 165, .14);
+      border-color: rgba(252, 165, 165, .35);
+      color: #ffd5d5;
+    }
+
+    .save-toast {
+      background: rgba(20, 26, 40, .78);
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 999px;
+      color: #f4f9ff;
+    }
+
+    .backup button {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .14);
+      color: rgba(255, 255, 255, .72);
+      border-radius: 12px;
+    }
+
+    .build-tag { color: rgba(255, 255, 255, .42); }
+    .empty { color: rgba(255, 255, 255, .58); }
+
+    #btnCount {
+      background: rgba(255, 255, 255, .09);
+      border-color: rgba(255, 255, 255, .18);
+      color: #cfeaff;
+      border-radius: 999px;
+    }
+
+    body.counting #btnCount {
+      background: rgba(125, 211, 252, .2);
+      border-color: rgba(125, 211, 252, .5);
+      color: #eaf6ff;
+    }
+
+    /* —— 悬停高光：仍然只在鼠标设备生效 —— */
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover {
+        border-color: rgba(125, 211, 252, .55);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 14px 30px rgba(0, 0, 0, .42);
+      }
+      .card .edit:hover { background: rgba(125, 211, 252, .16); }
+      .card .del:hover { background: rgba(255, 123, 138, .14); }
+      .card .del.arm:hover { background: rgba(207, 37, 55, .85); }
+      .form button:hover { filter: brightness(1.12); }
+      .form .photo-pick:hover { border-color: rgba(125, 211, 252, .45); }
+      .sort button:hover,
+      .viewswitch button:hover { background: rgba(255, 255, 255, .1); border-color: rgba(125, 211, 252, .5); }
+      .catbar button:hover { background: rgba(255, 255, 255, .1); }
+      .roles button:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 16px rgba(0, 0, 0, .32); }
+      .backup button:hover { background: rgba(125, 211, 252, .1); border-color: rgba(125, 211, 252, .6); color: #cfeaff; }
+      .search:hover { border-color: rgba(255, 255, 255, .22); }
+    }
+
+    /* —— 降级：不支持 backdrop-filter 时用更高不透明度保证可读 —— */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .form,
+      .search,
+      .count-bar,
+      #btnCount,
+      .catbar button,
+      .roles button,
+      .sheet-card,
+      .edit-card,
+      .save-toast {
+        background: rgba(22, 28, 40, .9);
+      }
+    }
+
+
+    /* —— 细节补充：清点方格、弹层小按钮 —— */
+    .list.countmode .card.count-tile {
+      background: linear-gradient(165deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .04) 100%);
+      border-color: rgba(255, 255, 255, .14);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+    }
+
+    .list.countmode .card.count-tile .photo {
+      background: rgba(255, 255, 255, .06);
+      color: rgba(255, 255, 255, .45);
+    }
+
+    .list.countmode .card.count-tile .info {
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .list.countmode .card.count-tile .info .n {
+      color: rgba(255, 255, 255, .86);
+    }
+
+    .list.countmode .card.count-tile.checked {
+      border-color: rgba(255, 255, 255, .1);
+    }
+
+    .edit-photo-btn {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .16);
+      color: rgba(255, 255, 255, .82);
+      border-radius: 999px;
+      backdrop-filter: blur(12px) saturate(1.4);
+      -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    }
+
+    .sheet-close {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .16);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, .6);
+    }
+
+    .sheet-no {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .16);
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .sheet-row .k {
+      color: rgba(255, 255, 255, .5);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .edit-photo-btn:hover { border-color: rgba(125, 211, 252, .6); color: #cfeaff; background: rgba(125, 211, 252, .12); }
+      .sheet-close:hover { border-color: rgba(125, 211, 252, .6); color: #cfeaff; }
+    }
+
+    @keyframes glassRise {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .form { animation: none; }
+      *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+
   </style>
 </head>
 <body>
+  <!-- 纯装饰背景层（不参与布局与交互） -->
+  <div class="bg-aurora" aria-hidden="true"></div>
   <h1>
     <div class="logos">
       <img src="lego.png" class="logo">
@@ -1902,7 +2353,7 @@
   <div class="backup">
     <button id="btnExport">导出备份</button>
     <button id="btnImport">导入备份</button>
-    <span class="build-tag">build 2026-11-22u</span>
+    <span class="build-tag">build 2026-12-01a</span>
 
     <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
