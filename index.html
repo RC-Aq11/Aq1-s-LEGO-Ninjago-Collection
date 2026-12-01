@@ -6,15 +6,16 @@
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Aq1忍者手册">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#121c33">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>阿琦的乐高忍者收藏册</title>
   <style>
   html, body { touch-action: pan-y; }
     html {
-      background: #080b14;
+      /* 兜底：万一某台机器不认 viewport-fit，露出的那条也贴住渐变起点，不再是近黑硬块 */
+      background: #0e1729;
     }
 
     body {
@@ -29,7 +30,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px;
+      /* 四边让出安全区；桌面 env()=0，等价于原来的 24px */
+      padding:
+        calc(env(safe-area-inset-top, 0px) + 24px)
+        calc(env(safe-area-inset-right, 0px) + 24px)
+        calc(env(safe-area-inset-bottom, 0px) + 24px)
+        calc(env(safe-area-inset-left, 0px) + 24px);
       box-sizing: border-box;
     }
 
@@ -1750,7 +1756,7 @@
     body.counting > .bar,
     body.counting > .backup { display: none; }
 
-    body.counting { padding: calc(env(safe-area-inset-top, 0px) + 62px) 20px 18px; }
+    body.counting { padding: calc(env(safe-area-inset-top, 0px) + 62px) calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 18px) calc(env(safe-area-inset-left, 0px) + 20px); }
 
     body.counting .search {
       position: sticky;
@@ -1766,7 +1772,7 @@
     body.counting .count-bar { display: flex; margin-bottom: 10px; }
 
     @media (max-width: 480px) {
-      body.counting { padding: calc(env(safe-area-inset-top, 0px) + 62px) 20px 16px; }
+      body.counting { padding: calc(env(safe-area-inset-top, 0px) + 62px) calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 16px) calc(env(safe-area-inset-left, 0px) + 20px); }
       body.counting .search { top: calc(env(safe-area-inset-top, 0px) + 56px); }
     }
 
@@ -1783,6 +1789,10 @@
       z-index: -1;
       pointer-events: none;
       background:
+        /* 顶部极淡暗色压边：只覆盖状态栏高度（桌面 env()=0 时几乎不可见），
+           让白色时间/信号压在蓝色光斑上也清楚 */
+        linear-gradient(180deg, rgba(6, 10, 20, .62) 0,
+                        rgba(6, 10, 20, 0) calc(env(safe-area-inset-top, 0px) + 22px)),
         radial-gradient(44% 36% at 14% 6%, rgba(96, 165, 250, .46) 0%, rgba(96, 165, 250, 0) 66%),
         radial-gradient(48% 40% at 86% 2%, rgba(167, 139, 250, .40) 0%, rgba(167, 139, 250, 0) 68%),
         radial-gradient(64% 48% at 50% 104%, rgba(56, 189, 248, .30) 0%, rgba(56, 189, 248, 0) 72%),
@@ -2353,7 +2363,7 @@
   <div class="backup">
     <button id="btnExport">导出备份</button>
     <button id="btnImport">导入备份</button>
-    <span class="build-tag">build 2026-12-01a</span>
+    <span class="build-tag">build 2026-12-01b</span>
 
     <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
