@@ -2,14 +2,38 @@
   "id": "./",
   "name": "阿琦的乐高忍者收藏册",
   "short_name": "Aq1忍者手册",
+  "description": "行政中心 · 深墨档案台 — 阿琦的乐高忍者收藏册",
+  "lang": "zh-CN",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#151726",
-  "theme_color": "#151726",
+  "background_color": "#0b0e0e",
+  "theme_color": "#0b0e0e",
   "icons": [
-    { "src": "icon-180.png?v=20261222b", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-512.png?v=20261222b", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png?v=20261222b", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
