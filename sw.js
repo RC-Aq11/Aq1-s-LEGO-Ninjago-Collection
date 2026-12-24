@@ -1,10 +1,10 @@
 /* 阿琦的乐高忍者收藏册 · 行政中心 PWA Service Worker
-   build 2026-12-24bm · cache version njo-shell-bm-v1
+   build 2026-12-24bn · cache version njo-shell-bn-v1
    发布新版本时请同时递增 VERSION（例如 bm-v2），旧 cache 会在 activate 清掉。
    离线策略：页面导航 network-first（在线始终拿新 index，离线回落到缓存的 index）；
    同源静态资源（manifest / 字体 / 图标）cache-first 并回写。*/
 
-const VERSION = 'bm-v1';
+const VERSION = 'bn-v1';
 const CACHE = 'njo-shell-' + VERSION;
 const SCOPE = self.registration.scope;
 const abs = (p) => new URL(p, SCOPE).href;

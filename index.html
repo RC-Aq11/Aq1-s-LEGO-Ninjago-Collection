@@ -4211,6 +4211,35 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     bottom: calc(22px + env(safe-area-inset-bottom));
   }
 }
+/* =====================================================================
+   build 2026-12-24bn · 「特工授权」卡标题不再拆字
+   初始授权卡沿用名录 2 列分类卡宽度（390 宽时约 172px，内容约 146px）。
+   原 flex 一行：中文 22px「特工授权」+ gap 6 + 英文 nowrap ≈ 174px，中文被挤压换行。
+   修法：中文整词不拆；放不下时只让英文整段落到下一行。480 宽仍中英文同行。
+   ===================================================================== */
+.role-auth-back .ra-c-title {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.role-auth-back .ra-c-title b {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.role-auth-back .ra-c-title span {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 430px) {
+  .role-auth-back .ra-c-title {
+    gap: 2px 5px;
+    margin-top: 8px;
+  }
+  .role-auth-back .ra-c-title b {
+    font-size: 20px;
+    letter-spacing: .04em;
+  }
+}
 </style>
 </head>
 <body>
@@ -4333,7 +4362,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 
 <script>
 /* =====================================================================
-   行政中心 · 深墨档案台 — build 2026-12-24bm
+   行政中心 · 深墨档案台 — build 2026-12-24bn
    生成物：edit src/ → node tools/build.mjs；不要直接改 index.html。
    分层：L0 core/domain → L1 persistence → L2 archive/checklist/staff → L3 feedback/imaging → L4 features → L5 app
    跨功能：manifest.ports（每 feature 最小 app 能力）→ app.portFor(id)；node tools/check-architecture.mjs 门禁
@@ -4906,7 +4935,7 @@ const Archive = ((Core, Domain, Persistence) => {
   function exportPayload() {
     return {
       format: 'NJO_ARCHIVE_BACKUP',
-      build: '2026-12-24bm',
+      build: '2026-12-24bn',
       exportedAt: new Date().toISOString(),
       figs: figs.map(Domain.cleanBackupFig)
     };
@@ -5523,7 +5552,7 @@ let xeAdmQuery = '';
       s.innerHTML=`<div class="wrap xaiwrap">
         <div class="xar-top"><span>ADMINISTRATION // CLASSIFIED NETWORK</span><span><b class="xai-topred">RESTRICTED</b> · 内部机密</span><span>NODE 045-67A</span></div>
         <div class="xar-shell">
-          <header class="xar-mast"><div class="xar-seal">${XE_SEAL_SVG}</div><div class="mt"><div class="k">THE ADMINISTRATION · DEPT. OF IDENTITY RECORDS</div><h1>行政中心 · 机密身份数据库</h1><div class="sb">CLASSIFIED IDENTITY DATABASE / 身份登记与档案调阅系统</div></div><div class="xar-build">BUILD 2026-12-24bm<br>ADM-DB-01</div></header>
+          <header class="xar-mast"><div class="xar-seal">${XE_SEAL_SVG}</div><div class="mt"><div class="k">THE ADMINISTRATION · DEPT. OF IDENTITY RECORDS</div><h1>行政中心 · 机密身份数据库</h1><div class="sb">CLASSIFIED IDENTITY DATABASE / 身份登记与档案调阅系统</div></div><div class="xar-build">BUILD 2026-12-24bn<br>ADM-DB-01</div></header>
           <section class="xar-session" aria-label="当前登录员">
             <div class="xar-striph"><span><b>ACTIVE SESSION</b> / 当前登录员</span><span>ON DUTY · 在岗</span></div>
             <div class="xar-sbody">
@@ -6599,7 +6628,7 @@ const createOperator = ({ Core, Staff, Imaging, Feedback, app }) => {
 /* ── backup · L4 · js/57-backup.js ── */
 /* @module backup @layer 4 @deps core,domain,archive,feedback,app-port,staff
  * L4 · 导出/导入备份：导出用 Archive 快照 + 登录员资料（name/role/photo）；导入解析→确认→Archive.replaceAll→恢复登录员→提示/刷新。
- * 备份格式 NJO_ARCHIVE_BACKUP；build 标签 2026-12-24bm。
+ * 备份格式 NJO_ARCHIVE_BACKUP；build 标签 2026-12-24bn。
  */
 const createBackup = ({ Core, Domain, Archive, Feedback, app, Staff }) => {
   const { $id } = Core;
@@ -6680,6 +6709,32 @@ const App = (() => {
   let viewMode = 'home';
   let listReturnScroll = 0; // av：从名录进入清点/新身份登记时记下原滚动位置，回名录时原路返回
 
+  /* bn · iPhone 原生左缘右滑返回：把页面层级同步给 WebKit 的 history，由系统执行 back，再在 popstate 里切页。
+     不监听任何 touch/pointer 手势，URL 也不变（不加 hash/query）。state 只用于识别本次文档里的页面层。 */
+  const HISTORY_SID = Math.random().toString(36).slice(2, 10);
+  let committedState = null;
+  function routeState(view) { return { njo: 1, sid: HISTORY_SID, view: view }; }
+  function isOurRoute(st) { return !!(st && st.njo === 1 && st.sid === HISTORY_SID && typeof st.view === 'string'); }
+  function currentHistoryView() { try { return isOurRoute(history.state) ? history.state.view : null; } catch (_) { return null; } }
+  function setRoute(view) {
+    committedState = routeState(view);
+    try { history.pushState(committedState, ''); } catch (_) {}
+  }
+  function restoreCommittedRoute() {
+    if (!committedState) return;
+    try { history.pushState(committedState, ''); } catch (_) {}
+  }
+  function initHistory() {
+    committedState = routeState('home');
+    try {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      history.replaceState(committedState, '');
+    } catch (_) {}
+  }
+  function isBackStep(from, v) {
+    return ((from === 'count' || from === 'addhub') && v === 'list') || (from === 'list' && v === 'home');
+  }
+
   function renderCurrent() {
     if (viewMode === 'home') Cover.render();
     else if (viewMode === 'list') Registry.render();
@@ -6687,11 +6742,17 @@ const App = (() => {
     else if (viewMode === 'role') Role.render(Role.current());
     else if (viewMode === 'addhub') Editor.renderAddHub();
   }
-  function go(v) {
+  function go(v, opts) {
     if (MAIN_SCREENS.indexOf(v) < 0) return;
     if (v === 'role' && !Role.current()) return;
+    const fromHistory = !!(opts && opts.fromHistory);
     const det = $id('detail'); if (det && det.classList.contains('on')) Detail.close();
     const from = viewMode;
+    // bn · 应用内返回也消耗系统历史（count/addhub→list、list→home，含新登记保存后回名录）：
+    // 不直接切 UI，而是 history.back() → popstate 统一落 UI；这样按钮返回和左缘右滑不会多留/漏掉一层。
+    if (!fromHistory && from !== 'role' && from !== v && isBackStep(from, v) && currentHistoryView() === from) {
+      try { history.back(); return; } catch (_) {}
+    }
     const fromSc = $id(from) && $id(from).querySelector('.scroll, .wrap');
     if (from === 'list' && (v === 'count' || v === 'addhub')) listReturnScroll = fromSc ? fromSc.scrollTop : 0;
     viewMode = v;
@@ -6700,6 +6761,11 @@ const App = (() => {
     MAIN_SCREENS.forEach((id) => { if (id !== v) { const sc = $id(id).querySelector('.scroll, .wrap'); if (sc) sc.scrollTop = 0; } });
     const cur = $id(v) && $id(v).querySelector('.scroll, .wrap');
     if (cur) cur.scrollTop = (v === 'list' && (from === 'count' || from === 'addhub')) ? listReturnScroll : 0;
+    // bn · 只有前进才压入历史：登录 home→list、名录→role（授权完成后）/count/addhub；其余回退由 popstate 或 Role.exitWithFlip 驱动
+    if (!fromHistory) {
+      if (from === 'home' && v === 'list') setRoute('list');
+      else if (from === 'list' && (v === 'role' || v === 'count' || v === 'addhub')) setRoute(v);
+    }
   }
 
   /* feature 跨页端口：只保留实际用到的能力；按 feature 发放冻结的最小权限 facade */
@@ -6708,7 +6774,10 @@ const App = (() => {
     refresh: function () { renderCurrent(); },
     afterEdit: function (id) { renderCurrent(); Detail.refreshIf(id); },
     enterRole: function (role, card) { Role.enterWithFlip(role, card); },
-    openDetail: function (id) { Detail.open(id); },
+    openDetail: function (id) {
+      Detail.open(id);
+      if (Detail.isOpen() && currentHistoryView() !== 'detail') setRoute('detail');
+    },
     openEdit: function (id) { Editor.openEdit(id); },
     openStaff: function () { Operator.open(); }
   };
@@ -6739,8 +6808,62 @@ const App = (() => {
   const Operator = createOperator({ Core, Staff, Imaging, Feedback, app: portFor('operator') });
   const Backup = createBackup({ Core, Domain, Archive, Feedback, Staff, app: portFor('backup') });
 
+  // 原生返回先关最上层弹层（一次只关一层）；notice → 裁剪 → 编辑 → 新增 → 登录员，与 Esc 顺序一致
+  function closeTopOverlay() {
+    if (Feedback.isNoticeOpen()) { Feedback.closeNotice(false); return true; }
+    if (Imaging.isOpen()) { Imaging.close(); return true; }
+    if (Editor.isEditOpen()) { Editor.closeEdit(); return true; }
+    if (Editor.isAddOpen()) { Editor.closeAdd(); return true; }
+    if (Operator.isOpen()) { Operator.close(); return true; }
+    return false;
+  }
+
+  // bn · 系统返回（iPhone 左缘右滑 / 浏览器 Back / history.back）统一入口。
+  // 动作完全由 popstate 的目标页面决定；不新增触摸监听，不拦截未入栈的系统手势。
+  function onPopState(e) {
+    const st = e.state;
+    // 角色认证/退场动画中：系统返回不打断动画，把被弹走的历史层补回去，避免界面与历史错位（快速连滑也不跳级）
+    if (document.body.classList.contains('role-morphing')) {
+      if (!isOurRoute(st) || !committedState || st.view !== committedState.view) restoreCommittedRoute();
+      return;
+    }
+    // 弹层打开时：一次返回只关弹层，页面不动；补回当前页历史项，下一划才退页
+    if (closeTopOverlay()) { restoreCommittedRoute(); return; }
+    if (!isOurRoute(st)) { restoreCommittedRoute(); return; }
+    // 浏览器前进到 detail 不重放（iOS 主操作是 back；只保证 back 路径）
+    if (st.view === 'detail') { restoreCommittedRoute(); return; }
+
+    if (Detail.isOpen()) {
+      Detail.close();
+      if (st.view === 'role' || st.view === viewMode) { committedState = st; return; }
+    }
+
+    if (st.view === 'role') {
+      // 已在角色页（比如详情关闭后）不重渲染/不动滚动；从其它页前进到 role 不重放入场动画
+      if (viewMode === 'role') { committedState = st; return; }
+      restoreCommittedRoute();
+      return;
+    }
+    if (viewMode === 'role' && st.view === 'list') {
+      committedState = st;
+      Role.exitWithFlip();  // 历史已经在 list；退场内部 go('list') 不会再 push
+      return;
+    }
+    if (st.view === 'home' || st.view === 'list' || st.view === 'count' || st.view === 'addhub') {
+      committedState = st;
+      if (viewMode !== st.view) go(st.view, { fromHistory: true });
+      return;
+    }
+    restoreCommittedRoute();
+  }
+
   function bindGlobalEvents() {
     document.addEventListener('click', (e) => {
+      // bn · 详情「← 返回」：Detail 的监听已 close；document 这里同步消耗 detail 历史层
+      if (e.target.closest('#detailBack')) {
+        if (currentHistoryView() === 'detail') { try { history.back(); } catch (_) {} }
+        return;
+      }
       const actEl = e.target.closest('[data-act]');
       if (actEl) {
         const a = actEl.dataset.act;
@@ -6751,7 +6874,11 @@ const App = (() => {
       const nav = e.target.closest('[data-nav]');
       if (nav) {
         const v = nav.dataset.nav;
-        if (v === 'list' && viewMode === 'role') { Role.exitWithFlip(); return; }
+        if (v === 'list' && viewMode === 'role') {
+          // 角色「← 名录」也走系统返回：popstate 里再触发 Role.exitWithFlip，避免历史多留 role 层
+          if (currentHistoryView() === 'role') { try { history.back(); return; } catch (_) {} }
+          Role.exitWithFlip(); return;
+        }
         if (v === 'home') { Operator.close(); go('home'); return; }
         go(v);
       }
@@ -6765,9 +6892,11 @@ const App = (() => {
       if (Operator.isOpen()) { Operator.close(); return; }
       if (Detail.isOpen()) { Detail.close(); return; }
     });
+    window.addEventListener('popstate', onPopState);
   }
 
   function init() {
+    initHistory();
     Staff.init();
     Feedback.init();
     Imaging.init();
